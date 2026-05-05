@@ -10,9 +10,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
+
+// ⚡ Bolt Optimization: Hoisted static allocations outside the render loop
+private val BaseColor = Color.DarkGray.copy(alpha = 0.5f)
+private val BorderColor = Color.Black.copy(alpha = 0.7f)
+private val BorderStroke = Stroke(width = 4f)
 
 @Composable
 fun VirtualJoystick(
@@ -49,12 +51,9 @@ fun VirtualJoystick(
                     val distance = newPosition.getDistance()
 
                     // Constrain thumb within the bounds of the outer joystick radius
+                    // ⚡ Bolt Optimization: Replaced expensive atan2/cos/sin with simple vector normalization
                     thumbPosition = if (distance > joystickRadius) {
-                        val angle = atan2(newPosition.y, newPosition.x)
-                        Offset(
-                            x = cos(angle) * joystickRadius,
-                            y = sin(angle) * joystickRadius
-                        )
+                        newPosition * (joystickRadius / distance)
                     } else {
                         newPosition
                     }
@@ -71,17 +70,17 @@ fun VirtualJoystick(
 
             // 1. Draw Joystick Base (Background)
             drawCircle(
-                color = Color.DarkGray.copy(alpha = 0.5f),
+                color = BaseColor,
                 radius = joystickRadius,
                 center = center
             )
 
             // 2. Draw Joystick Border
             drawCircle(
-                color = Color.Black.copy(alpha = 0.7f),
+                color = BorderColor,
                 radius = joystickRadius,
                 center = center,
-                style = Stroke(width = 4f)
+                style = BorderStroke
             )
 
             // 3. Draw Thumb
