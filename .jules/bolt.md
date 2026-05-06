@@ -1,0 +1,3 @@
+## 2024-05-06 - Jetpack Compose Canvas Allocation Optimizations
+**Learning:** In Jetpack Compose, the `Canvas` block redraws extremely frequently (often up to 60fps), especially during highly interactive states like processing drag gestures for a virtual joystick. Allocating immutable drawing configuration objects—such as `Color.copy(...)` or `Stroke(...)`—directly inside the `Canvas` draw phase creates unnecessary object churn. This leads to increased garbage collection (GC) pressure and can result in micro-stutters during animations.
+**Action:** Always hoist immutable drawing objects (`Color`, `Stroke`, `Brush`, etc.) out of the `Canvas` block. Define them as `remember`-ed properties or file-level constants to ensure they are allocated only once.
