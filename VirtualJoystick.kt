@@ -27,6 +27,12 @@ fun VirtualJoystick(
     val joystickRadius = 150f
     val thumbRadius = 50f
 
+    // ⚡ Bolt: Hoist drawing objects outside the draw loop to avoid GC stutter during 60fps rendering
+    val baseColor = remember { Color.DarkGray.copy(alpha = 0.5f) }
+    val borderColor = remember { Color.Black.copy(alpha = 0.7f) }
+    val borderStroke = remember { Stroke(width = 4f) }
+    val thumbColor = remember { Color.LightGray }
+
     Box(
         modifier = modifier
             .size(150.dp) // Total size of the joystick bounding box
@@ -71,22 +77,22 @@ fun VirtualJoystick(
 
             // 1. Draw Joystick Base (Background)
             drawCircle(
-                color = Color.DarkGray.copy(alpha = 0.5f),
+                color = baseColor,
                 radius = joystickRadius,
                 center = center
             )
 
             // 2. Draw Joystick Border
             drawCircle(
-                color = Color.Black.copy(alpha = 0.7f),
+                color = borderColor,
                 radius = joystickRadius,
                 center = center,
-                style = Stroke(width = 4f)
+                style = borderStroke
             )
 
             // 3. Draw Thumb
             drawCircle(
-                color = Color.LightGray,
+                color = thumbColor,
                 radius = thumbRadius,
                 // Add the drag offset to center if dragging
                 center = center + (if (isDragging) thumbPosition else Offset.Zero)

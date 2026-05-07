@@ -1,0 +1,3 @@
+## 2024-05-07 - Jetpack Compose Canvas Allocations
+**Learning:** Instantiating objects (like `Color.copy()`, `Stroke()`, `Paint()`, etc.) directly inside the `Canvas` draw phase in Jetpack Compose causes frequent heap allocations. Because the `Canvas` block is called on every frame (e.g., 60fps or higher), these rapid allocations trigger the Garbage Collector frequently, leading to noticeable GC stutter and frame drops, particularly on Android devices.
+**Action:** Always hoist immutable drawing objects and configurations out of the `Canvas` drawing scope. Initialize them once, often using `remember` or at the class/top level, and simply reference them during the draw phase to ensure smooth 60fps rendering without GC overhead.
