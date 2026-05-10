@@ -1,0 +1,3 @@
+## 2024-05-17 - Jetpack Compose Canvas Allocations
+**Learning:** In Jetpack Compose, allocating immutable drawing objects like `Color` and `Stroke` inside the `Canvas` block causes unnecessary heap allocations on every frame. During a 60fps game loop, this leads to rapid object creation and subsequent garbage collection (GC) stutter, dropping frames and impacting perceived performance.
+**Action:** Always hoist immutable drawing objects (like `Color`, `Stroke`, `Brush`, etc.) out of the `Canvas` draw phase. Make them top-level constants, `remember`ed values, or class properties so they are allocated only once.
