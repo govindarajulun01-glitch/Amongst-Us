@@ -1,0 +1,3 @@
+## 2024-05-24 - Prevent GC stutter in Compose Canvas
+**Learning:** In Jetpack Compose, the `Canvas` draw loop runs frequently (often 60fps). Instantiating objects like `Color.copy(alpha = ...)` or `Stroke()` inside this block causes unnecessary heap allocations on every frame. In this codebase, this leads to rapid memory pressure and GC (Garbage Collection) stutter during animations or user interactions (like moving a joystick).
+**Action:** Always hoist immutable drawing objects (like custom `Color`s, `Stroke`s, or `Brush`es) to `private val`s outside the `@Composable` function or wrap them in `remember { }` if they depend on state. Use these pre-allocated instances inside the `Canvas` draw calls.
