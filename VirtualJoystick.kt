@@ -14,6 +14,11 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
+private val JoystickBaseColor = Color.DarkGray.copy(alpha = 0.5f)
+private val JoystickBorderColor = Color.Black.copy(alpha = 0.7f)
+private val JoystickThumbColor = Color.LightGray
+private val JoystickBorderStyle = Stroke(width = 4f)
+
 @Composable
 fun VirtualJoystick(
     modifier: Modifier = Modifier,
@@ -27,22 +32,20 @@ fun VirtualJoystick(
     val joystickRadius = 150f
     val thumbRadius = 50f
 
+    val stopDragging = {
+        isDragging = false
+        thumbPosition = Offset.Zero
+        onMove(0f, 0f)
+    }
+
     Box(
         modifier = modifier
             .size(150.dp) // Total size of the joystick bounding box
             .pointerInput(Unit) {
                 detectDragGestures(
                     onDragStart = { isDragging = true },
-                    onDragEnd = {
-                        isDragging = false
-                        thumbPosition = Offset.Zero
-                        onMove(0f, 0f) // Stop movement on release
-                    },
-                    onDragCancel = {
-                        isDragging = false
-                        thumbPosition = Offset.Zero
-                        onMove(0f, 0f)
-                    }
+                    onDragEnd = stopDragging,
+                    onDragCancel = stopDragging
                 ) { change, dragAmount ->
                     change.consume()
                     val newPosition = thumbPosition + dragAmount
@@ -71,22 +74,22 @@ fun VirtualJoystick(
 
             // 1. Draw Joystick Base (Background)
             drawCircle(
-                color = Color.DarkGray.copy(alpha = 0.5f),
+                color = JoystickBaseColor,
                 radius = joystickRadius,
                 center = center
             )
 
             // 2. Draw Joystick Border
             drawCircle(
-                color = Color.Black.copy(alpha = 0.7f),
+                color = JoystickBorderColor,
                 radius = joystickRadius,
                 center = center,
-                style = Stroke(width = 4f)
+                style = JoystickBorderStyle
             )
 
             // 3. Draw Thumb
             drawCircle(
-                color = Color.LightGray,
+                color = JoystickThumbColor,
                 radius = thumbRadius,
                 // Add the drag offset to center if dragging
                 center = center + (if (isDragging) thumbPosition else Offset.Zero)
