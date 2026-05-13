@@ -1,0 +1,3 @@
+## 2024-05-13 - Hoisting Immutable Objects in Compose Canvas
+**Learning:** Instantiating immutable objects like `Color` (especially with `.copy(alpha = ...)`) and `Stroke` directly inside a Compose `Canvas` draw phase creates unnecessary object allocations every frame. In a 60fps game loop, this leads to frequent garbage collection and potential frame stutter.
+**Action:** Always hoist immutable drawing objects out of the `Canvas` draw block. For static values, move them to file-level constants/properties. For dynamic values, use `remember` if they change based on state, but keep them outside the actual `draw` calls.
