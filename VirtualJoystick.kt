@@ -27,22 +27,24 @@ fun VirtualJoystick(
     val joystickRadius = 150f
     val thumbRadius = 50f
 
+    // Performance: Hoist objects out of Canvas draw phase
+    val baseColor = remember { Color.DarkGray.copy(alpha = 0.5f) }
+    val borderColor = remember { Color.Black.copy(alpha = 0.7f) }
+    val borderStroke = remember { Stroke(width = 4f) }
+
     Box(
         modifier = modifier
             .size(150.dp) // Total size of the joystick bounding box
             .pointerInput(Unit) {
+                val resetJoystick = {
+                    isDragging = false
+                    thumbPosition = Offset.Zero
+                    onMove(0f, 0f) // Stop movement on release
+                }
                 detectDragGestures(
                     onDragStart = { isDragging = true },
-                    onDragEnd = {
-                        isDragging = false
-                        thumbPosition = Offset.Zero
-                        onMove(0f, 0f) // Stop movement on release
-                    },
-                    onDragCancel = {
-                        isDragging = false
-                        thumbPosition = Offset.Zero
-                        onMove(0f, 0f)
-                    }
+                    onDragEnd = resetJoystick,
+                    onDragCancel = resetJoystick
                 ) { change, dragAmount ->
                     change.consume()
                     val newPosition = thumbPosition + dragAmount
@@ -71,17 +73,17 @@ fun VirtualJoystick(
 
             // 1. Draw Joystick Base (Background)
             drawCircle(
-                color = Color.DarkGray.copy(alpha = 0.5f),
+                color = baseColor,
                 radius = joystickRadius,
                 center = center
             )
 
             // 2. Draw Joystick Border
             drawCircle(
-                color = Color.Black.copy(alpha = 0.7f),
+                color = borderColor,
                 radius = joystickRadius,
                 center = center,
-                style = Stroke(width = 4f)
+                style = borderStroke
             )
 
             // 3. Draw Thumb
