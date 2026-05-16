@@ -1,0 +1,3 @@
+## 2026-05-16 - Hoisting Canvas Drawing Objects
+**Learning:** In Jetpack Compose, immutable drawing objects like `Color` and `Stroke` should be hoisted outside the `Canvas` draw phase. If left inside, they cause frequent heap allocations and garbage collection stutter during rapid redraws (like a Virtual Joystick).
+**Action:** Always extract constant drawing properties to top-level or use `remember` outside of the `Canvas` scope to avoid unnecessary allocations.

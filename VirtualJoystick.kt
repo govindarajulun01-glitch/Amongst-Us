@@ -14,6 +14,11 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
+// Hoisted drawing properties to avoid allocations during frequent redraws
+private val JoystickBaseColor = Color.DarkGray.copy(alpha = 0.5f)
+private val JoystickBorderColor = Color.Black.copy(alpha = 0.7f)
+private val JoystickBorderStyle = Stroke(width = 4f)
+
 @Composable
 fun VirtualJoystick(
     modifier: Modifier = Modifier,
@@ -27,6 +32,12 @@ fun VirtualJoystick(
     val joystickRadius = 150f
     val thumbRadius = 50f
 
+    val onDragStop = {
+        isDragging = false
+        thumbPosition = Offset.Zero
+        onMove(0f, 0f)
+    }
+
     Box(
         modifier = modifier
             .size(150.dp) // Total size of the joystick bounding box
@@ -34,14 +45,10 @@ fun VirtualJoystick(
                 detectDragGestures(
                     onDragStart = { isDragging = true },
                     onDragEnd = {
-                        isDragging = false
-                        thumbPosition = Offset.Zero
-                        onMove(0f, 0f) // Stop movement on release
+                        onDragStop() // Stop movement on release
                     },
                     onDragCancel = {
-                        isDragging = false
-                        thumbPosition = Offset.Zero
-                        onMove(0f, 0f)
+                        onDragStop()
                     }
                 ) { change, dragAmount ->
                     change.consume()
@@ -71,17 +78,17 @@ fun VirtualJoystick(
 
             // 1. Draw Joystick Base (Background)
             drawCircle(
-                color = Color.DarkGray.copy(alpha = 0.5f),
+                color = JoystickBaseColor,
                 radius = joystickRadius,
                 center = center
             )
 
             // 2. Draw Joystick Border
             drawCircle(
-                color = Color.Black.copy(alpha = 0.7f),
+                color = JoystickBorderColor,
                 radius = joystickRadius,
                 center = center,
-                style = Stroke(width = 4f)
+                style = JoystickBorderStyle
             )
 
             // 3. Draw Thumb
