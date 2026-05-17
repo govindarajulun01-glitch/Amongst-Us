@@ -1,0 +1,3 @@
+## 2024-05-17 - Jetpack Compose Canvas Garbage Collection Stutter
+**Learning:** In Compose, calling mutable object constructors like `Color(...)` or `Stroke(...)` inside the `Canvas` draw phase creates rapid heap allocations on every frame (60fps). This leads to frequent garbage collections and visual stuttering, especially in real-time continuous rendering like a game joystick.
+**Action:** Always hoist immutable drawing objects (like Color and Stroke) out of the `Canvas` draw block, preferably to top-level private properties if they don't depend on Composition state, to reuse identical instances across redraws.
