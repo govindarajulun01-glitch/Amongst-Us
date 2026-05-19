@@ -1,0 +1,3 @@
+## 2024-05-18 - Hoisting Compose Canvas Drawing Objects
+**Learning:** Initializing immutable drawing objects like `Color`, `Stroke`, and other style configurations directly inside the `Canvas` block causes significant memory pressure and garbage collection stutter because the block is executed on every frame (up to 60 times a second).
+**Action:** Always extract and hoist immutable drawing configuration properties to a higher level (like file-level `private val`) so they are allocated only once.
