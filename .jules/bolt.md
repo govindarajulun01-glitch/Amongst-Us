@@ -1,0 +1,3 @@
+## 2024-11-20 - Hoisting Immutable Draw Objects in Jetpack Compose
+**Learning:** In Jetpack Compose's Canvas, recreating immutable drawing objects like `Color.copy(alpha=...)` and `Stroke(...)` on every frame (60fps) inside the draw scope causes frequent heap allocations. This leads to garbage collection stutter and impacts game performance.
+**Action:** Always hoist immutable drawing objects (like Color, Paint, Stroke) out of the Canvas draw phase to top-level or remembered properties to avoid allocation overhead during the render loop.
