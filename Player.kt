@@ -1,13 +1,13 @@
 enum class Role {
     CREWMATE,
     IMPOSTOR,
-    UNASSIGNED
+    UNASSIGNED,
 }
 
 enum class PlayerStatus {
     ALIVE,
     DEAD,
-    GHOST
+    GHOST,
 }
 
 enum class GameState {
@@ -17,10 +17,13 @@ enum class GameState {
     EMERGENCY_MEETING,
     VOTING,
     GAME_OVER_CREWMATES_WIN,
-    GAME_OVER_IMPOSTORS_WIN
+    GAME_OVER_IMPOSTORS_WIN,
 }
 
-data class Position(val x: Float, val y: Float)
+data class Position(
+    val x: Float,
+    val y: Float,
+)
 
 data class Player(
     val id: String,
@@ -29,5 +32,5 @@ data class Player(
     val status: PlayerStatus = PlayerStatus.ALIVE,
     val position: Position = Position(0f, 0f),
     val colorHex: String = "#FF0000",
-    val isReady: Boolean = false
+    val isReady: Boolean = false,
 )
