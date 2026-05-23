@@ -1,0 +1,12 @@
+🎯 **What:**
+Added an `init` block to the `Player` data class to enforce constraints on properties:
+- `id` and `name` cannot be blank.
+- `id` length must be <= 100.
+- `name` length must be <= 50.
+- `colorHex` must be a valid hex color code, validated against a `Regex` hoisted into a `companion object` for performance.
+
+⚠️ **Risk:**
+Without these validations, malformed inputs (e.g., excessively long IDs/names or invalid hex formats) could be accepted into the `Player` object state, potentially leading to crashes (e.g., parsing exceptions later in the game loop) or DoS via resource exhaustion.
+
+🛡️ **Solution:**
+By adding standard Kotlin `require` checks, the application prevents instantiation of invalid state early in the data lifecycle. If bad data is received, an `IllegalArgumentException` is cleanly thrown. Test creation was bypassed as a full testing environment (like `kotlinc`) isn't present, but the use of `require` is a standard and robust idiom for this fix.
