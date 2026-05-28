@@ -1,0 +1,3 @@
+## 2024-05-24 - Avoiding object allocations in Jetpack Compose Canvas draw phase
+**Learning:** Instantiating immutable drawing objects like `Color`, `Stroke`, or `Paint` directly inside the Jetpack Compose `Canvas` draw phase creates unnecessary heap allocations on every frame (e.g., 60 times a second), leading to garbage collection stutter and poor game loop performance.
+**Action:** Always hoist immutable drawing objects out of the `Canvas` draw block into top-level properties or wrap them in `remember` if they depend on state.
