@@ -1,0 +1,3 @@
+## 2026-06-04 - Jetpack Compose Canvas Draw Optimization
+**Learning:** Creating new objects (like `Color.copy()` or `Stroke()`) inside the `Canvas` draw block in Jetpack Compose causes heap allocations on every frame. During high-frequency rendering (like a 60fps game loop), this leads to excessive garbage collection and noticeable stutter.
+**Action:** Always hoist immutable drawing objects (like `Color` instances and `Stroke` configurations) out of the `Canvas` draw phase. Declare them as top-level properties or hoist them using `remember` to ensure they are created only once and reused across all frames.
