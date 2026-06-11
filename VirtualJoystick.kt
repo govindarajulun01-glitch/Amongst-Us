@@ -14,6 +14,14 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
+// ⚡ Bolt Performance Optimization:
+// Hoist immutable drawing objects out of the Canvas block to avoid allocating
+// new objects on the heap during every frame of the gesture loop, which prevents GC stutter.
+private val JoystickBaseColor = Color.DarkGray.copy(alpha = 0.5f)
+private val JoystickBorderColor = Color.Black.copy(alpha = 0.7f)
+private val JoystickBorderStroke = Stroke(width = 4f)
+private val ThumbColor = Color.LightGray
+
 @Composable
 fun VirtualJoystick(
     modifier: Modifier = Modifier,
@@ -71,22 +79,22 @@ fun VirtualJoystick(
 
             // 1. Draw Joystick Base (Background)
             drawCircle(
-                color = Color.DarkGray.copy(alpha = 0.5f),
+                color = JoystickBaseColor,
                 radius = joystickRadius,
                 center = center
             )
 
             // 2. Draw Joystick Border
             drawCircle(
-                color = Color.Black.copy(alpha = 0.7f),
+                color = JoystickBorderColor,
                 radius = joystickRadius,
                 center = center,
-                style = Stroke(width = 4f)
-            )
+                style = JoystickBorderStroke
+             )
 
             // 3. Draw Thumb
             drawCircle(
-                color = Color.LightGray,
+                color = ThumbColor,
                 radius = thumbRadius,
                 // Add the drag offset to center if dragging
                 center = center + (if (isDragging) thumbPosition else Offset.Zero)
