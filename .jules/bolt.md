@@ -1,0 +1,3 @@
+## 2026-06-18 - Optimize Jetpack Compose Canvas and lambdas
+**Learning:** In Jetpack Compose Canvas, creating immutable drawing objects like `Color` or `Stroke` during the draw phase causes frequent heap allocations and garbage collection stutter. Similarly, extracting shared logic into a standard local lambda within a composable causes reallocation on every recomposition.
+**Action:** Always hoist immutable drawing objects out of the Canvas block (e.g., into top-level properties or wrapper objects). When sharing logic across callbacks like `onDragEnd` and `onDragCancel`, wrap the lambda in `remember` (with appropriate keys) to avoid reallocation.
