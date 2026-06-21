@@ -1,0 +1,3 @@
+## 2026-06-21 - VirtualJoystick Drag Performance & Compose Canvas Allocations
+**Learning:** Using trigonometric functions (`atan2`, `cos`, `sin`) for vector boundary clamping in high-frequency drag events (like `detectDragGestures`) causes unnecessary CPU cycles. Additionally, creating new object instances like `Color.copy()` and `Stroke()` inside the Compose `Canvas` draw phase leads to frequent heap allocations and garbage collection stutter on every frame.
+**Action:** When clamping vector lengths, use scalar multiplication (`scale = maxRadius / currentDistance`). Always hoist immutable drawing objects out of the `Canvas` block using `remember` to optimize rendering performance.
