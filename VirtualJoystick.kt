@@ -10,10 +10,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
-
 @Composable
 fun VirtualJoystick(
     modifier: Modifier = Modifier,
@@ -26,6 +22,16 @@ fun VirtualJoystick(
     // Physical sizes for drawing
     val joystickRadius = 150f
     val thumbRadius = 50f
+
+    // Performance optimization: Hoist immutable drawing objects out of the Canvas draw phase
+    // to avoid frequent heap allocations and garbage collection stutter during render loops.
+    // Note: Since Color is an inline value class (wrapping a primitive ULong) in Compose,
+    // using `remember` here would force boxing and actually slightly decrease performance.
+    // Only the Stroke object truly benefits from `remember`.
+    val baseColor = Color.DarkGray.copy(alpha = 0.5f)
+    val borderColor = Color.Black.copy(alpha = 0.7f)
+    val borderStroke = remember { Stroke(width = 4f) }
+    val thumbColor = Color.LightGray
 
     Box(
         modifier = modifier
@@ -50,10 +56,12 @@ fun VirtualJoystick(
 
                     // Constrain thumb within the bounds of the outer joystick radius
                     thumbPosition = if (distance > joystickRadius) {
-                        val angle = atan2(newPosition.y, newPosition.x)
+                        // Performance optimization: Avoid expensive trigonometric functions (atan2, cos, sin)
+                        // in high-frequency drag loops by using scalar multiplication instead.
+                        val scale = joystickRadius / distance
                         Offset(
-                            x = cos(angle) * joystickRadius,
-                            y = sin(angle) * joystickRadius
+                            x = newPosition.x * scale,
+                            y = newPosition.y * scale
                         )
                     } else {
                         newPosition
@@ -71,22 +79,22 @@ fun VirtualJoystick(
 
             // 1. Draw Joystick Base (Background)
             drawCircle(
-                color = Color.DarkGray.copy(alpha = 0.5f),
+                color = baseColor,
                 radius = joystickRadius,
                 center = center
             )
 
             // 2. Draw Joystick Border
             drawCircle(
-                color = Color.Black.copy(alpha = 0.7f),
+                color = borderColor,
                 radius = joystickRadius,
                 center = center,
-                style = Stroke(width = 4f)
+                style = borderStroke
             )
 
             // 3. Draw Thumb
             drawCircle(
-                color = Color.LightGray,
+                color = thumbColor,
                 radius = thumbRadius,
                 // Add the drag offset to center if dragging
                 center = center + (if (isDragging) thumbPosition else Offset.Zero)
