@@ -1,0 +1,3 @@
+## 2026-06-24 - Optimizing Vector Clamping and Draw Allocations
+**Learning:** High-frequency UI events (like `onDrag` in `detectDragGestures`) combined with expensive trigonometric operations (`atan2`, `cos`, `sin`) cause unnecessary CPU overhead. Furthermore, allocating immutable objects like `Stroke` inside the `Canvas` draw phase leads to frequent heap allocations and GC stutter.
+**Action:** Use scalar multiplication (`scale = maxRadius / currentDistance`) for vector clamping instead of trigonometry. Hoist drawing objects like `Stroke` out of the draw loop using `remember` to prevent allocation on every frame. For `Color`, declare it as a local variable instead of using `remember` to avoid boxing overhead.
