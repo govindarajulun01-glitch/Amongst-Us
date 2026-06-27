@@ -1,0 +1,3 @@
+## 2026-06-27 - Optimization of Vector Clamping & UI Rendering
+**Learning:** When clamping vector lengths in high-frequency loops (like game loops or UI drag gestures), avoid expensive trigonometric functions (`atan2`, `cos`, `sin`); instead, use scalar multiplication (`scale = maxRadius / currentDistance`) to improve computational performance. Also, for Jetpack Compose performance, hoist immutable drawing objects (like Stroke) out of the Canvas draw phase to avoid frequent heap allocations and GC stutter.
+**Action:** Always refactor trig-based vector clamping to scalar math and apply `remember` to static drawing objects before PR reviews.
