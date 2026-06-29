@@ -1,0 +1,3 @@
+## 2026-06-29 - Optimizing Vector Clamping in Compose Gestures
+**Learning:** In high-frequency drag gesture loops, using trigonometric functions (`atan2`, `cos`, `sin`) to clamp vector distances causes unnecessary computational overhead. Furthermore, instantiating objects like `Stroke` inside a `Canvas` draw block allocates memory on every frame, leading to GC stutter.
+**Action:** When clamping vector lengths, prefer scalar multiplication (`scale = maxRadius / currentDistance`). Always hoist immutable drawing objects (like `Stroke`) outside of the draw phase, storing them locally or with `remember`.
