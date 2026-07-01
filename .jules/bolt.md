@@ -1,0 +1,3 @@
+## 2026-07-01 - Optimize VirtualJoystick by vector clamping and drawing
+**Learning:** In high-frequency game loops (like drag gestures rendering on a Canvas), avoid expensive trigonometric functions (`atan2`, `cos`, `sin`) and use scalar multiplication (`scale = maxRadius / currentDistance`) for vector clamping to improve performance. Additionally, hoist immutable drawing objects (like `Stroke`) out of the Compose draw loop to avoid heap allocations and GC stutter.
+**Action:** Always prefer scalar math for vector operations and use `remember` to cache drawing objects like `Stroke` outside of Compose `Canvas` or draw scopes.
