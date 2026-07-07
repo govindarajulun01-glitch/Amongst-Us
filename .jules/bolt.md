@@ -1,0 +1,3 @@
+## 2026-07-07 - Avoid Trig Functions in High-Frequency Game Loops
+**Learning:** The VirtualJoystick was using `atan2`, `sin`, and `cos` to clamp the drag offset to a maximum radius. In a high-frequency event like a drag gesture that executes many times per second (e.g. 60fps), these trigonometric functions are computationally expensive and can cause input lag.
+**Action:** When clamping vector lengths in high-frequency loops (like game loops or UI drag gestures), avoid expensive trigonometric functions; instead, use scalar multiplication (`scale = maxRadius / currentDistance`) to improve computational performance.
